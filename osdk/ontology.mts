@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-kami under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -93,11 +137,41 @@ export const objAppviewPackage = defineObject({
     packageSlug: str(),
     hasWorkerDelivery: bool(),
     bundlesWasm: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    svelteFrameworkVersion: str(),
+    lastBuildTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objWasmRuntimeArtifact = defineObject({
+  apiName: "WasmRuntimeArtifact",
+  displayName: "WASM Runtime Artifact",
+  pluralDisplayName: "WASM Runtime Artifacts",
+  description: "A compiled WebAssembly binary (kami_web_bg.wasm) and its TypeScript declaration sidecar that powers the KAMI engine bridge inside an appview.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactDigest: str(),
+    binarySizeBytes: int(),
+    hasWebGpuSupport: bool(),
+    compilationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,19 +181,24 @@ export const objSceneDefinition = defineObject({
   apiName: "SceneDefinition",
   displayName: "Scene Definition",
   pluralDisplayName: "Scene Definitions",
-  description: "A JSON-LD scene graph definition (IslandScene family) that describes the visual layout and content of a KAMI game world.",
+  description: "A JSON-LD scene graph specification (IslandScene family) that describes the spatial layout, entities, and triggers for a KAMI game world.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sceneName: str(),
-    sceneFamily: str(),
-    nodeCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sceneSlug: str(),
+    sceneType: str(),
+    entityCount: int(),
+    isPlayable: bool(),
+    lastModifiedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -129,66 +208,51 @@ export const objKotobaCatalogEntry = defineObject({
   apiName: "KotobaCatalogEntry",
   displayName: "Kotoba Catalog Entry",
   pluralDisplayName: "Kotoba Catalog Entrys",
-  description: "A TypeScript reference implementation entry in the @etzhayyim/kami-kotoba catalog that maps KAMI domain concepts to typed definitions.",
+  description: "A TypeScript reference entry in the @etzhayyim/kami-kotoba catalog that maps a Kotoba S-form concept to its OSDK object-type binding.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     conceptName: str(),
-    sourceFile: str(),
-    isTestCovered: bool(),
-    reviewedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    boundObjectTypeName: str(),
+    sdkDependencyVersion: str(),
+    testCoverageRatio: dbl(),
+    isDeprecated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objE2EtestSuite = defineObject({
-  apiName: "E2EtestSuite",
-  displayName: "E2E Test Suite",
-  pluralDisplayName: "E2E Test Suites",
-  description: "A Playwright end-to-end test specification under e2e/tests that validates a KAMI appview or game flow.",
+export const objE2eVerificationSuite = defineObject({
+  apiName: "E2eVerificationSuite",
+  displayName: "E2E Verification Suite",
+  pluralDisplayName: "E2E Verification Suites",
+  description: "A Playwright end-to-end test specification under e2e/tests that validates appview rendering, navigation, and game-loop health.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     specFileName: str(),
-    targetAppview: str(),
-    hasVisualCheck: bool(),
-    lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGameDeliveryArtifact = defineObject({
-  apiName: "GameDeliveryArtifact",
-  displayName: "Game Delivery Artifact",
-  pluralDisplayName: "Game Delivery Artifacts",
-  description: "A Godot Web Export artifact placed under games/ following the delivery convention documented in games/README.md.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    gameName: str(),
-    deliveryStatus: str(),
-    artifactSizeBytes: int(),
-    shippedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    testCount: int(),
+    hasVisualRegression: bool(),
+    averageDurationMs: dbl(),
+    lastRunTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -198,33 +262,60 @@ export const objDesignDocument = defineObject({
   apiName: "DesignDocument",
   displayName: "Design Document",
   pluralDisplayName: "Design Documents",
-  description: "A Markdown design document under docs/ that captures architectural or delivery design for the KAMI shell.",
+  description: "An architecture or design specification under docs/ that governs engine boundaries, workbench UX, or Umu-Godot WASM integration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    docTitle: str(),
-    docPath: str(),
-    isApproved: bool(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    documentSlug: str(),
+    wordCount: int(),
+    hasAdrs: bool(),
+    reviewStatus: str(),
+    lastUpdatedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAppviewContainsScene = defineLink({
-  apiName: "appviewContainsScene",
+export const linkAppviewDeliversWasmArtifact = defineLink({
+  apiName: "appviewDeliversWasmArtifact",
   one: {
     object: objAppviewPackage,
     metadata: {
-      apiName: "containedScenes",
-      displayName: "containedScenes",
-      pluralDisplayName: "containedScenes",
+      apiName: "wasmArtifacts",
+      displayName: "wasmArtifacts",
+      pluralDisplayName: "wasmArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmRuntimeArtifact,
+    metadata: {
+      apiName: "deliveringAppview",
+      displayName: "deliveringAppview",
+      pluralDisplayName: "deliveringAppview",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAppviewHostsSceneDefinition = defineLink({
+  apiName: "appviewHostsSceneDefinition",
+  one: {
+    object: objAppviewPackage,
+    metadata: {
+      apiName: "sceneDefinitions",
+      displayName: "sceneDefinitions",
+      pluralDisplayName: "sceneDefinitions",
       visibility: "NORMAL",
     },
   },
@@ -240,54 +331,54 @@ export const linkAppviewContainsScene = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkE2eSuiteTargetsAppview = defineLink({
-  apiName: "e2eSuiteTargetsAppview",
-  one: {
-    object: objE2EtestSuite,
-    metadata: {
-      apiName: "targetedAppviews",
-      displayName: "targetedAppviews",
-      pluralDisplayName: "targetedAppviews",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAppviewPackage,
-    metadata: {
-      apiName: "coveringSuites",
-      displayName: "coveringSuites",
-      pluralDisplayName: "coveringSuites",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkKotobaEntryDescribesConcept = defineLink({
-  apiName: "kotobaEntryDescribesConcept",
+export const linkKotobaEntryBindsToSceneType = defineLink({
+  apiName: "kotobaEntryBindsToSceneType",
   one: {
     object: objKotobaCatalogEntry,
     metadata: {
-      apiName: "describedScenes",
-      displayName: "describedScenes",
-      pluralDisplayName: "describedScenes",
+      apiName: "boundScenes",
+      displayName: "boundScenes",
+      pluralDisplayName: "boundScenes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSceneDefinition,
     metadata: {
-      apiName: "catalogEntries",
-      displayName: "catalogEntries",
-      pluralDisplayName: "catalogEntries",
+      apiName: "bindingEntry",
+      displayName: "bindingEntry",
+      pluralDisplayName: "bindingEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDesignDocGovernsAppview = defineLink({
-  apiName: "designDocGovernsAppview",
+export const linkE2eSuiteVerifiesAppview = defineLink({
+  apiName: "e2eSuiteVerifiesAppview",
+  one: {
+    object: objE2eVerificationSuite,
+    metadata: {
+      apiName: "verifiedAppviews",
+      displayName: "verifiedAppviews",
+      pluralDisplayName: "verifiedAppviews",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppviewPackage,
+    metadata: {
+      apiName: "verifyingSuite",
+      displayName: "verifyingSuite",
+      pluralDisplayName: "verifyingSuite",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDesignDocGovernsAppviewArchitecture = defineLink({
+  apiName: "designDocGovernsAppviewArchitecture",
   one: {
     object: objDesignDocument,
     metadata: {
@@ -300,43 +391,66 @@ export const linkDesignDocGovernsAppview = defineLink({
   toMany: {
     object: objAppviewPackage,
     metadata: {
-      apiName: "governingDocs",
-      displayName: "governingDocs",
-      pluralDisplayName: "governingDocs",
+      apiName: "governingDocument",
+      displayName: "governingDocument",
+      pluralDisplayName: "governingDocument",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGameArtifactDeliveredViaAppview = defineLink({
-  apiName: "gameArtifactDeliveredViaAppview",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kamiAppviewShellToRepositoryAnchor",
   one: {
-    object: objGameDeliveryArtifact,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "deliveryAppviews",
-      displayName: "deliveryAppviews",
-      pluralDisplayName: "deliveryAppviews",
+      apiName: "kamiAppviewShellGovernedRecords",
+      displayName: "kamiAppviewShellGovernedRecords",
+      pluralDisplayName: "kamiAppviewShellGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAppviewPackage,
     metadata: {
-      apiName: "deliveredArtifacts",
-      displayName: "deliveredArtifacts",
-      pluralDisplayName: "deliveredArtifacts",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kamiAppviewShellToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kamiAppviewShellDomainItems",
+      displayName: "kamiAppviewShellDomainItems",
+      pluralDisplayName: "kamiAppviewShellDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppviewPackage,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterAppviewPackage = defineCreateObjectAction({
   objectType: objAppviewPackage,
   apiName: "register-appview-package",
   displayName: "Register Appview Package",
-  description: "Registers a new appview package directory under appview/ into the ontology with its delivery and WASM bundling metadata.",
+  description: "Registers a new appview/etzhayyim-wasm-kami-* directory as a governed AppviewPackage, validating package.json and tsconfig.json presence.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -351,17 +465,55 @@ export const actionRegisterAppviewPackage = defineCreateObjectAction({
   },
 });
 
-export const actionPromoteSceneDefinition = defineCreateObjectAction({
-  objectType: objSceneDefinition,
-  apiName: "promote-scene-definition",
-  displayName: "Promote Scene Definition",
-  description: "Promotes a scene definition from draft to active status, making it available for appview rendering.",
+export const actionPromoteWasmArtifact = defineCreateObjectAction({
+  objectType: objWasmRuntimeArtifact,
+  apiName: "promote-wasm-artifact",
+  displayName: "Promote WASM Artifact",
+  description: "Promotes a compiled kami_web_bg.wasm binary to the approved artifact registry after digest verification and WebGPU capability check.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sceneName: reqStr(),
-    sceneFamily: reqStr(),
-    nodeCount: reqInt(),
+    artifactDigest: reqStr(),
+    binarySizeBytes: reqInt(),
+    hasWebGpuSupport: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateSceneDefinition = defineCreateObjectAction({
+  objectType: objSceneDefinition,
+  apiName: "validate-scene-definition",
+  displayName: "Validate Scene Definition",
+  description: "Runs JSON-LD schema validation and entity-reference integrity checks on a scene definition file before marking it as playable.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sceneSlug: reqStr(),
+    sceneType: reqStr(),
+    entityCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncKotobaCatalog = defineCreateObjectAction({
+  objectType: objKotobaCatalogEntry,
+  apiName: "sync-kotoba-catalog",
+  displayName: "Sync Kotoba Catalog",
+  description: "Synchronizes the @etzhayyim/kami-kotoba TypeScript catalog against the current OSDK ontology bindings, flagging stale or deprecated entries.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    conceptName: reqStr(),
+    boundObjectTypeName: reqStr(),
+    sdkDependencyVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,13 +526,13 @@ export const actionApproveDesignDocument = defineCreateObjectAction({
   objectType: objDesignDocument,
   apiName: "approve-design-document",
   displayName: "Approve Design Document",
-  description: "Marks a design document as approved after review, unblocking dependent appview work.",
+  description: "Transitions a design document from in-review to approved status, recording the approver and linking it to governed appview packages.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    docTitle: reqStr(),
-    docPath: reqStr(),
-    isApproved: reqBool(),
+    documentSlug: reqStr(),
+    wordCount: reqInt(),
+    hasAdrs: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -389,36 +541,17 @@ export const actionApproveDesignDocument = defineCreateObjectAction({
   },
 });
 
-export const actionShipGameArtifact = defineCreateObjectAction({
-  objectType: objGameDeliveryArtifact,
-  apiName: "ship-game-artifact",
-  displayName: "Ship Game Artifact",
-  description: "Transitions a game delivery artifact to shipped status and records the delivery timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    gameName: reqStr(),
-    deliveryStatus: reqStr(),
-    artifactSizeBytes: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunE2eSuite = defineCreateObjectAction({
-  objectType: objE2EtestSuite,
-  apiName: "run-e2e-suite",
-  displayName: "Run E2E Suite",
-  description: "Triggers execution of a Playwright E2E test suite against the target appview and records the run timestamp.",
+export const actionArchiveE2eSuite = defineCreateObjectAction({
+  objectType: objE2eVerificationSuite,
+  apiName: "archive-e2e-suite",
+  displayName: "Archive E2E Suite",
+  description: "Archives an E2E verification suite when its target appview has been decommissioned, preserving screenshots and test history.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     specFileName: reqStr(),
-    targetAppview: reqStr(),
-    hasVisualCheck: reqBool(),
+    testCount: reqInt(),
+    hasVisualRegression: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

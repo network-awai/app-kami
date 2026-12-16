@@ -15,25 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace E2EtestSuite {
+export namespace WasmRuntimeArtifact {
   export type PropertyKeys =
+    | 'artifactDigest'
+    | 'binarySizeBytes'
+    | 'canonicalTargetId'
+    | 'compilationTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasVisualCheck'
-    | 'lastRunAt'
-    | 'specFileName'
-    | 'targetAppview'
+    | 'hasWebGpuSupport'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetedAppviews: AppviewPackage.ObjectSet;
+    readonly deliveringAppview: $SingleLinkAccessor<AppviewPackage>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactDigest'
+     */
+    readonly artifactDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BinarySizeBytes'
+     */
+    readonly binarySizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompilationTimestamp'
+     */
+    readonly compilationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +94,21 @@ export namespace E2EtestSuite {
     /**
      *   property status: active
      *
-     *   display name: 'HasVisualCheck'
+     *   display name: 'HasWebGpuSupport'
      */
-    readonly hasVisualCheck: $PropType['boolean'] | undefined;
+    readonly hasWebGpuSupport: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecFileName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly specFileName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetAppview'
-     */
-    readonly targetAppview: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +124,35 @@ export namespace E2EtestSuite {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<E2EtestSuite, E2EtestSuite.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<WasmRuntimeArtifact, WasmRuntimeArtifact.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof E2EtestSuite.Props = keyof E2EtestSuite.Props,
-  > = $Osdk.Instance<E2EtestSuite, OPTIONS, K>;
+    K extends keyof WasmRuntimeArtifact.Props = keyof WasmRuntimeArtifact.Props,
+  > = $Osdk.Instance<WasmRuntimeArtifact, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof E2EtestSuite.Props = keyof E2EtestSuite.Props,
+    K extends keyof WasmRuntimeArtifact.Props = keyof WasmRuntimeArtifact.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface E2EtestSuite extends $ObjectTypeDefinition {
+export interface WasmRuntimeArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'E2EtestSuite';
+  apiName: 'WasmRuntimeArtifact';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: E2EtestSuite.ObjectSet;
-    props: E2EtestSuite.Props;
-    linksType: E2EtestSuite.Links;
-    strictProps: E2EtestSuite.StrictProps;
+    objectSet: WasmRuntimeArtifact.ObjectSet;
+    props: WasmRuntimeArtifact.Props;
+    linksType: WasmRuntimeArtifact.Links;
+    strictProps: WasmRuntimeArtifact.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'E2EtestSuite';
-    description: 'A Playwright end-to-end test specification under e2e/tests that validates a KAMI appview or game flow.';
-    displayName: 'E2E Test Suite';
+    apiName: 'WasmRuntimeArtifact';
+    description: 'A compiled WebAssembly binary (kami_web_bg.wasm) and its TypeScript declaration sidecar that powers the KAMI engine bridge inside an appview.';
+    displayName: 'WASM Runtime Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +160,42 @@ export interface E2EtestSuite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetedAppviews: $ObjectMetadata.Link<AppviewPackage, true>;
+      deliveringAppview: $ObjectMetadata.Link<AppviewPackage, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactDigest'
+       */
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BinarySizeBytes'
+       */
+      binarySizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompilationTimestamp'
+       */
+      compilationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +229,21 @@ export interface E2EtestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasVisualCheck'
+       *   display name: 'HasWebGpuSupport'
        */
-      hasVisualCheck: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasWebGpuSupport: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecFileName'
+       *   display name: 'RepositoryAnchorId'
        */
-      specFileName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetAppview'
-       */
-      targetAppview: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,7 +257,7 @@ export interface E2EtestSuite extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.E2EtestSuite';
+    rid: 'ri.WasmRuntimeArtifact';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -226,13 +265,13 @@ export interface E2EtestSuite extends $ObjectTypeDefinition {
   };
 }
 
-export const E2EtestSuite = {
+export const WasmRuntimeArtifact = {
   type: 'object',
-  apiName: 'E2EtestSuite',
+  apiName: 'WasmRuntimeArtifact',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.E2EtestSuite',
+    rid: 'ri.WasmRuntimeArtifact',
   },
-} satisfies E2EtestSuite & { internalDoNotUseMetadata: { rid: string } } as E2EtestSuite;
+} satisfies WasmRuntimeArtifact & { internalDoNotUseMetadata: { rid: string } } as WasmRuntimeArtifact;

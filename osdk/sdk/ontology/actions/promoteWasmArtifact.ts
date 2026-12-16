@@ -8,9 +8,33 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace runE2eSuite {
+export namespace promoteWasmArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    binarySizeBytes: {
+      displayName: 'BinarySizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compilationTimestamp: {
+      displayName: 'CompilationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,28 +65,22 @@ export namespace runE2eSuite {
       nullable: false;
       type: 'string';
     };
-    hasVisualCheck: {
-      displayName: 'HasVisualCheck';
+    hasWebGpuSupport: {
+      displayName: 'HasWebGpuSupport';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    specFileName: {
-      displayName: 'SpecFileName';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    targetAppview: {
-      displayName: 'TargetAppview';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +98,17 @@ export namespace runE2eSuite {
   };
 
   /**
-   * Triggers execution of a Playwright E2E test suite against the target appview and records the run timestamp.
+   * Promotes a compiled kami_web_bg.wasm binary to the approved artifact registry after digest verification and WebGPU capability check.
    */
   export interface Params {
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly binarySizeBytes: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compilationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +119,11 @@ export namespace runE2eSuite {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasVisualCheck: ActionParam.PrimitiveType<'boolean'>;
+    readonly hasWebGpuSupport: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly specFileName: ActionParam.PrimitiveType<'string'>;
-
-    readonly targetAppview: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +133,70 @@ export namespace runE2eSuite {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers execution of a Playwright E2E test suite against the target appview and records the run timestamp.
+     * Promotes a compiled kami_web_bg.wasm binary to the approved artifact registry after digest verification and WebGPU capability check.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: runE2eSuite.Params,
+      args: promoteWasmArtifact.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<runE2eSuite.Params>,
+      args: ReadonlyArray<promoteWasmArtifact.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Triggers execution of a Playwright E2E test suite against the target appview and records the run timestamp.
+ * Promotes a compiled kami_web_bg.wasm binary to the approved artifact registry after digest verification and WebGPU capability check.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"integer">} binarySizeBytes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [compilationTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} hasVisualCheck
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"string">} specFileName
- * @param {ActionParam.PrimitiveType<"string">} targetAppview
+ * @param {ActionParam.PrimitiveType<"boolean">} hasWebGpuSupport
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface runE2eSuite extends ActionDefinition<runE2eSuite.Signatures> {
+export interface promoteWasmArtifact extends ActionDefinition<promoteWasmArtifact.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'runE2eSuite';
-    description: 'Triggers execution of a Playwright E2E test suite against the target appview and records the run timestamp.';
-    displayName: 'Run E2E Suite';
+    apiName: 'promoteWasmArtifact';
+    description: 'Promotes a compiled kami_web_bg.wasm binary to the approved artifact registry after digest verification and WebGPU capability check.';
+    displayName: 'Promote WASM Artifact';
     modifiedEntities: {
-      E2EtestSuite: {
+      WasmRuntimeArtifact: {
         created: true;
         modified: false;
       };
     };
-    parameters: runE2eSuite.ParamsDefinition;
-    rid: 'ri.action.run-e2e-suite';
+    parameters: promoteWasmArtifact.ParamsDefinition;
+    rid: 'ri.action.promote-wasm-artifact';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'run-e2e-suite';
+    unsanitizedApiName: 'promote-wasm-artifact';
 
-    signatures: runE2eSuite.Signatures;
+    signatures: promoteWasmArtifact.Signatures;
   };
-  apiName: 'runE2eSuite';
+  apiName: 'promoteWasmArtifact';
   type: 'action';
-  unsanitizedApiName: 'run-e2e-suite';
+  unsanitizedApiName: 'promote-wasm-artifact';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const runE2eSuite: runE2eSuite = {
-  apiName: 'runE2eSuite',
+export const promoteWasmArtifact: promoteWasmArtifact = {
+  apiName: 'promoteWasmArtifact',
   type: 'action',
-  unsanitizedApiName: 'run-e2e-suite',
+  unsanitizedApiName: 'promote-wasm-artifact',
   osdkMetadata: $osdkMetadata,
 };

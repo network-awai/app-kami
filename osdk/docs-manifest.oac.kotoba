@@ -1,0 +1,54 @@
+; Markdown Documentation OaC Manifest for network-awai/app-kami
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.kamiappviewshell.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-kami")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 7)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 27918)
+    (:md/sha256 "43c5536bba93ffbffd174f2ad28d9b3936e95c5168445c5d1a3d4b05f7e95e77"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3522)
+    (:md/sha256 "7786e812436f304141be5514c59783634a16181e165a1999c40a0d7b9193e87a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/kami-engine-design.md")
+    (:md/role :doc)
+    (:md/bytes 8060)
+    (:md/sha256 "a6de1441a4bdc73cdf99a6347fe25b567d8fa64debc86fc17893043e4005da68"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/kami-game-workbench-design.md")
+    (:md/role :doc)
+    (:md/bytes 20201)
+    (:md/sha256 "343f80c038cda7210989438224862e4d5abfb7a743e3d76ad1b213385345a16c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/umu-godot-wasm-design.md")
+    (:md/role :doc)
+    (:md/bytes 1549)
+    (:md/sha256 "42046dafd5fe278a1f6ecce304e977028a7e7355ca211bdf547e6722476b14c2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/umu-ops-to-games-delivery-design.md")
+    (:md/role :doc)
+    (:md/bytes 4349)
+    (:md/sha256 "34070c4a825eb4bb85ab106b6432a4dd98b0348ca3bbde1d52d45ef3a24239f0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "games/README.md")
+    (:md/role :readme)
+    (:md/bytes 1269)
+    (:md/sha256 "b3e591fd872a884cb6ead7a5553f375f0a778b6e2ce3a49b13ac7ef13624d339"))
+
+)

@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-kami")
   (:iri-base "https://itonami.cloud/ns/kami-appview-shell#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kami-appview-shell/AppviewPackage
     (:extends [:kotoba/Resource])
-    (:implements [:kami-appview-shell/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kami-appview-shell/entityId)
-    (:required [:kami-appview-shell/entityId :kami-appview-shell/packageSlug :kami-appview-shell/hasWorkerDelivery :kami-appview-shell/bundlesWasm :kami-appview-shell/lastModified])
-    (:invariant "The shell owns UI, appview delivery, scene definitions, and E2E only; shape, scene graph, animation, and render authority reside in the engi")
-    (:meaning "Declares the boundary between the application shell (app-kami) and the engine (kotoba-lang/kami-engine) as stated in README.edn :boundary."))
+    (:required [:kami-appview-shell/entityId :kami-appview-shell/packageSlug :kami-appview-shell/hasWorkerDelivery :kami-appview-shell/bundlesWasm :kami-appview-shell/svelteFrameworkVersion :kami-appview-shell/lastBuildTimestamp])
+    (:invariant "Every IslandScene must declare at least one spawn point and one exit boundary.")
+    (:meaning "Spatial container for KAMI game entities and triggers within a scene graph."))
+
+  (class :kami-appview-shell/WasmRuntimeArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kami-appview-shell/entityId)
+    (:required [:kami-appview-shell/entityId :kami-appview-shell/artifactDigest :kami-appview-shell/binarySizeBytes :kami-appview-shell/hasWebGpuSupport :kami-appview-shell/compilationTimestamp])
+    (:invariant "A GameSession cannot reference a SceneDefinition with isPlayable=false.")
+    (:meaning "Runtime session binding a player to a specific scene definition and WASM artifact."))
 
   (class :kami-appview-shell/SceneDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:kami-appview-shell/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kami-appview-shell/entityId)
-    (:required [:kami-appview-shell/entityId :kami-appview-shell/sceneName :kami-appview-shell/sceneFamily :kami-appview-shell/nodeCount])
-    (:invariant "Every appview that bundles WASM must include matching .d.ts type declarations alongside the .wasm binary.")
-    (:meaning "Represents a self-contained WASM bundle (kami_web_bg.wasm + .js + .d.ts) that an appview package ships to the browser."))
+    (:required [:kami-appview-shell/entityId :kami-appview-shell/sceneSlug :kami-appview-shell/sceneType :kami-appview-shell/entityCount :kami-appview-shell/isPlayable :kami-appview-shell/lastModifiedTimestamp])
+    (:invariant "Each KotobaBinding must resolve to exactly one boundObjectTypeName that exists in the ontology.")
+    (:meaning "Type-level mapping between a Kotoba S-form concept and an OSDK ObjectType."))
 
   (class :kami-appview-shell/KotobaCatalogEntry
     (:extends [:kotoba/Resource])
-    (:implements [:kami-appview-shell/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kami-appview-shell/entityId)
-    (:required [:kami-appview-shell/entityId :kami-appview-shell/conceptName :kami-appview-shell/sourceFile :kami-appview-shell/isTestCovered :kami-appview-shell/reviewedAt])
-    (:invariant "A scene definition must be valid JSON-LD and belong to the IslandScene family; the shell does not validate engine-side rendering constraints")
-    (:meaning "Defines the JSON-LD contract that scene definition files must satisfy to be consumable by the KAMI engine."))
+    (:required [:kami-appview-shell/entityId :kami-appview-shell/conceptName :kami-appview-shell/boundObjectTypeName :kami-appview-shell/sdkDependencyVersion :kami-appview-shell/testCoverageRatio :kami-appview-shell/isDeprecated])
+    (:invariant "A WasmBridge must pair with a WasmRuntimeArtifact whose artifactDigest matches the shipped binary.")
+    (:meaning "JavaScript-to-WASM interop layer exposing kami_web.js and its .d.ts sidecar."))
 
-  (class :kami-appview-shell/E2EtestSuite
+  (class :kami-appview-shell/E2eVerificationSuite
     (:extends [:kotoba/Resource])
-    (:implements [:kami-appview-shell/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kami-appview-shell/entityId)
-    (:required [:kami-appview-shell/entityId :kami-appview-shell/specFileName :kami-appview-shell/targetAppview :kami-appview-shell/hasVisualCheck :kami-appview-shell/lastRunAt])
-    (:invariant "Every catalog entry must have a corresponding Vitest test in kotoba/test/ to prevent drift from the engine SDK.")
-    (:meaning "The TypeScript reference layer (@etzhayyim/kami-kotoba) that mirrors the KAMI catalog from the engine SDK."))
-
-  (class :kami-appview-shell/GameDeliveryArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:kami-appview-shell/DomainGovernedArtifact])
-    (:primary-key :kami-appview-shell/entityId)
-    (:required [:kami-appview-shell/entityId :kami-appview-shell/gameName :kami-appview-shell/deliveryStatus :kami-appview-shell/artifactSizeBytes :kami-appview-shell/shippedAt])
-    (:invariant "Game artifacts must follow the naming and directory structure specified in games/README.md before being accepted.")
-    (:meaning "The convention documented in games/README.md governing how Godot Web Export artifacts are placed in the games/ directory."))
+    (:required [:kami-appview-shell/entityId :kami-appview-shell/specFileName :kami-appview-shell/testCount :kami-appview-shell/hasVisualRegression :kami-appview-shell/averageDurationMs :kami-appview-shell/lastRunTimestamp])
+    (:invariant "A VerificationGate cannot pass if any linked E2eVerificationSuite has a failing lastRunTimestamp.")
+    (:meaning "CI gate that blocks deployment when E2E suites or Kotoba catalog tests fail."))
 
   (class :kami-appview-shell/DesignDocument
     (:extends [:kotoba/Resource])
-    (:implements [:kami-appview-shell/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kami-appview-shell/entityId)
-    (:required [:kami-appview-shell/entityId :kami-appview-shell/docTitle :kami-appview-shell/docPath :kami-appview-shell/isApproved :kami-appview-shell/lastUpdated])
+    (:required [:kami-appview-shell/entityId :kami-appview-shell/documentSlug :kami-appview-shell/wordCount :kami-appview-shell/hasAdrs :kami-appview-shell/reviewStatus :kami-appview-shell/lastUpdatedTimestamp])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A Markdown design document under docs/ that captures architectural or delivery design for the KAMI shell."))
+    (:meaning "An architecture or design specification under docs/ that governs engine boundaries, workbench UX, or Umu-Godot WASM integration."))
 
-  (relation :kami-appview-shell/appviewContainsScene
+  (relation :kami-appview-shell/appviewDeliversWasmArtifact
+    (:from :kami-appview-shell/AppviewPackage)
+    (:to :kami-appview-shell/WasmRuntimeArtifact)
+    (:foreign-key :kami-appview-shell/entityId))
+
+  (relation :kami-appview-shell/appviewHostsSceneDefinition
     (:from :kami-appview-shell/AppviewPackage)
     (:to :kami-appview-shell/SceneDefinition)
     (:foreign-key :kami-appview-shell/entityId))
 
-  (relation :kami-appview-shell/e2eSuiteTargetsAppview
-    (:from :kami-appview-shell/E2EtestSuite)
-    (:to :kami-appview-shell/AppviewPackage)
-    (:foreign-key :kami-appview-shell/entityId))
-
-  (relation :kami-appview-shell/kotobaEntryDescribesConcept
+  (relation :kami-appview-shell/kotobaEntryBindsToSceneType
     (:from :kami-appview-shell/KotobaCatalogEntry)
     (:to :kami-appview-shell/SceneDefinition)
     (:foreign-key :kami-appview-shell/entityId))
 
-  (relation :kami-appview-shell/designDocGovernsAppview
+  (relation :kami-appview-shell/e2eSuiteVerifiesAppview
+    (:from :kami-appview-shell/E2eVerificationSuite)
+    (:to :kami-appview-shell/AppviewPackage)
+    (:foreign-key :kami-appview-shell/entityId))
+
+  (relation :kami-appview-shell/designDocGovernsAppviewArchitecture
     (:from :kami-appview-shell/DesignDocument)
     (:to :kami-appview-shell/AppviewPackage)
     (:foreign-key :kami-appview-shell/entityId))
 
-  (relation :kami-appview-shell/gameArtifactDeliveredViaAppview
-    (:from :kami-appview-shell/GameDeliveryArtifact)
-    (:to :kami-appview-shell/AppviewPackage)
-    (:foreign-key :kami-appview-shell/entityId))
+  (cross-relation :kami-appview-shell/kamiAppviewShellToRepositoryAnchor
+    (:from :kami-appview-shell/AppviewPackage)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kami-appview-shell/repositoryAnchorId))
+
+  (cross-relation :kami-appview-shell/kamiAppviewShellToCanonicalParent
+    (:from :kami-appview-shell/AppviewPackage)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kami-appview-shell/canonicalTargetId))
 
   (action :kami-appview-shell/register-appview-package
     (:target :kami-appview-shell/AppviewPackage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new appview package directory under appview/ into the ontology with its delivery and WASM bundling metadata."))
+    (:meaning "Registers a new appview/etzhayyim-wasm-kami-* directory as a governed AppviewPackage, validating package.json and tsconfig.json presence."))
 
-  (action :kami-appview-shell/promote-scene-definition
+  (action :kami-appview-shell/promote-wasm-artifact
+    (:target :kami-appview-shell/WasmRuntimeArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a compiled kami_web_bg.wasm binary to the approved artifact registry after digest verification and WebGPU capability check."))
+
+  (action :kami-appview-shell/validate-scene-definition
     (:target :kami-appview-shell/SceneDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Promotes a scene definition from draft to active status, making it available for appview rendering."))
+    (:meaning "Runs JSON-LD schema validation and entity-reference integrity checks on a scene definition file before marking it as playable."))
+
+  (action :kami-appview-shell/sync-kotoba-catalog
+    (:target :kami-appview-shell/KotobaCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronizes the @etzhayyim/kami-kotoba TypeScript catalog against the current OSDK ontology bindings, flagging stale or deprecated entries."))
 
   (action :kami-appview-shell/approve-design-document
     (:target :kami-appview-shell/DesignDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a design document as approved after review, unblocking dependent appview work."))
+    (:meaning "Transitions a design document from in-review to approved status, recording the approver and linking it to governed appview packages."))
 
-  (action :kami-appview-shell/ship-game-artifact
-    (:target :kami-appview-shell/GameDeliveryArtifact)
+  (action :kami-appview-shell/archive-e2e-suite
+    (:target :kami-appview-shell/E2eVerificationSuite)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a game delivery artifact to shipped status and records the delivery timestamp."))
-
-  (action :kami-appview-shell/run-e2e-suite
-    (:target :kami-appview-shell/E2EtestSuite)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers execution of a Playwright E2E test suite against the target appview and records the run timestamp."))
+    (:meaning "Archives an E2E verification suite when its target appview has been decommissioned, preserving screenshots and test history."))
 
 )

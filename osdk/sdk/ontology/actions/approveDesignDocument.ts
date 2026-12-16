@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveDesignDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    docPath: {
-      displayName: 'DocPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    docTitle: {
-      displayName: 'DocTitle';
+    documentSlug: {
+      displayName: 'DocumentSlug';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,17 +53,35 @@ export namespace approveDesignDocument {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
+    hasAdrs: {
+      displayName: 'HasAdrs';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    lastUpdatedTimestamp: {
+      displayName: 'LastUpdatedTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reviewStatus: {
+      displayName: 'ReviewStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,17 +95,23 @@ export namespace approveDesignDocument {
       nullable: false;
       type: 'string';
     };
+    wordCount: {
+      displayName: 'WordCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
   };
 
   /**
-   * Marks a design document as approved after review, unblocking dependent appview work.
+   * Transitions a design document from in-review to approved status, recording the approver and linking it to governed appview packages.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly docPath: ActionParam.PrimitiveType<'string'>;
-
-    readonly docTitle: ActionParam.PrimitiveType<'string'>;
+    readonly documentSlug: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,19 +121,27 @@ export namespace approveDesignDocument {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly hasAdrs: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastUpdatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reviewStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wordCount: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a design document as approved after review, unblocking dependent appview work.
+     * Transitions a design document from in-review to approved status, recording the approver and linking it to governed appview packages.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveDesignDocument.Params,
@@ -124,28 +156,32 @@ export namespace approveDesignDocument {
 }
 
 /**
- * Marks a design document as approved after review, unblocking dependent appview work.
+ * Transitions a design document from in-review to approved status, recording the approver and linking it to governed appview packages.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} docPath
- * @param {ActionParam.PrimitiveType<"string">} docTitle
+ * @param {ActionParam.PrimitiveType<"string">} documentSlug
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isApproved
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"boolean">} hasAdrs
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [reviewStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} wordCount
  */
 export interface approveDesignDocument extends ActionDefinition<approveDesignDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveDesignDocument';
-    description: 'Marks a design document as approved after review, unblocking dependent appview work.';
+    description: 'Transitions a design document from in-review to approved status, recording the approver and linking it to governed appview packages.';
     displayName: 'Approve Design Document';
     modifiedEntities: {
       DesignDocument: {

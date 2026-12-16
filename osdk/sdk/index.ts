@@ -1,9 +1,10 @@
 export {
   approveDesignDocument,
-  promoteSceneDefinition,
+  archiveE2eSuite,
+  promoteWasmArtifact,
   registerAppviewPackage,
-  runE2eSuite,
-  shipGameArtifact,
+  syncKotobaCatalog,
+  validateSceneDefinition,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -13,10 +14,12 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AppviewPackage,
   DesignDocument,
-  E2EtestSuite,
-  GameDeliveryArtifact,
+  E2eVerificationSuite,
+  RepositoryAnchor,
   KotobaCatalogEntry,
+  SekaiShushuDomain,
   SceneDefinition,
+  WasmRuntimeArtifact,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
