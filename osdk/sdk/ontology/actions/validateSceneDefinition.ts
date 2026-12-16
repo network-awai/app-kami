@@ -8,9 +8,15 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace promoteSceneDefinition {
+export namespace validateSceneDefinition {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace promoteSceneDefinition {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityCount: {
+      displayName: 'EntityCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     entityId: {
       displayName: 'EntityId';
@@ -41,20 +53,38 @@ export namespace promoteSceneDefinition {
       nullable: false;
       type: 'string';
     };
-    nodeCount: {
-      displayName: 'NodeCount';
+    isPlayable: {
+      displayName: 'IsPlayable';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'boolean';
     };
-    sceneFamily: {
-      displayName: 'SceneFamily';
+    lastModifiedTimestamp: {
+      displayName: 'LastModifiedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sceneSlug: {
+      displayName: 'SceneSlug';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sceneName: {
-      displayName: 'SceneName';
+    sceneType: {
+      displayName: 'SceneType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,12 +104,16 @@ export namespace promoteSceneDefinition {
   };
 
   /**
-   * Promotes a scene definition from draft to active status, making it available for appview rendering.
+   * Runs JSON-LD schema validation and entity-reference integrity checks on a scene definition file before marking it as playable.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -87,11 +121,17 @@ export namespace promoteSceneDefinition {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly nodeCount: ActionParam.PrimitiveType<'integer'>;
+    readonly isPlayable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sceneFamily: ActionParam.PrimitiveType<'string'>;
+    readonly lastModifiedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sceneName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sceneSlug: ActionParam.PrimitiveType<'string'>;
+
+    readonly sceneType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,66 +141,71 @@ export namespace promoteSceneDefinition {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promotes a scene definition from draft to active status, making it available for appview rendering.
+     * Runs JSON-LD schema validation and entity-reference integrity checks on a scene definition file before marking it as playable.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: promoteSceneDefinition.Params,
+      args: validateSceneDefinition.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<promoteSceneDefinition.Params>,
+      args: ReadonlyArray<validateSceneDefinition.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Promotes a scene definition from draft to active status, making it available for appview rendering.
+ * Runs JSON-LD schema validation and entity-reference integrity checks on a scene definition file before marking it as playable.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"integer">} entityCount
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} nodeCount
- * @param {ActionParam.PrimitiveType<"string">} sceneFamily
- * @param {ActionParam.PrimitiveType<"string">} sceneName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPlayable]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sceneSlug
+ * @param {ActionParam.PrimitiveType<"string">} sceneType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface promoteSceneDefinition extends ActionDefinition<promoteSceneDefinition.Signatures> {
+export interface validateSceneDefinition extends ActionDefinition<validateSceneDefinition.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'promoteSceneDefinition';
-    description: 'Promotes a scene definition from draft to active status, making it available for appview rendering.';
-    displayName: 'Promote Scene Definition';
+    apiName: 'validateSceneDefinition';
+    description: 'Runs JSON-LD schema validation and entity-reference integrity checks on a scene definition file before marking it as playable.';
+    displayName: 'Validate Scene Definition';
     modifiedEntities: {
       SceneDefinition: {
         created: true;
         modified: false;
       };
     };
-    parameters: promoteSceneDefinition.ParamsDefinition;
-    rid: 'ri.action.promote-scene-definition';
+    parameters: validateSceneDefinition.ParamsDefinition;
+    rid: 'ri.action.validate-scene-definition';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'promote-scene-definition';
+    unsanitizedApiName: 'validate-scene-definition';
 
-    signatures: promoteSceneDefinition.Signatures;
+    signatures: validateSceneDefinition.Signatures;
   };
-  apiName: 'promoteSceneDefinition';
+  apiName: 'validateSceneDefinition';
   type: 'action';
-  unsanitizedApiName: 'promote-scene-definition';
+  unsanitizedApiName: 'validate-scene-definition';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const promoteSceneDefinition: promoteSceneDefinition = {
-  apiName: 'promoteSceneDefinition',
+export const validateSceneDefinition: validateSceneDefinition = {
+  apiName: 'validateSceneDefinition',
   type: 'action',
-  unsanitizedApiName: 'promote-scene-definition',
+  unsanitizedApiName: 'validate-scene-definition',
   osdkMetadata: $osdkMetadata,
 };

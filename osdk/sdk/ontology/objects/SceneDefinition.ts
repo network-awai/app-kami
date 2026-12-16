@@ -18,23 +18,34 @@ import type {
 
 export namespace SceneDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityCount'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'nodeCount'
-    | 'sceneFamily'
-    | 'sceneName'
+    | 'isPlayable'
+    | 'lastModifiedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sceneSlug'
+    | 'sceneType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogEntries: $SingleLinkAccessor<KotobaCatalogEntry>;
+    readonly bindingEntry: $SingleLinkAccessor<KotobaCatalogEntry>;
     readonly hostingAppview: $SingleLinkAccessor<AppviewPackage>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,6 +58,12 @@ export namespace SceneDefinition {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityCount'
+     */
+    readonly entityCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -68,21 +85,39 @@ export namespace SceneDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'NodeCount'
+     *   display name: 'IsPlayable'
      */
-    readonly nodeCount: $PropType['integer'] | undefined;
+    readonly isPlayable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SceneFamily'
+     *   display name: 'LastModifiedTimestamp'
      */
-    readonly sceneFamily: $PropType['string'] | undefined;
+    readonly lastModifiedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SceneName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sceneName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SceneSlug'
+     */
+    readonly sceneSlug: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SceneType'
+     */
+    readonly sceneType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +160,7 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
     strictProps: SceneDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SceneDefinition';
-    description: 'A JSON-LD scene graph definition (IslandScene family) that describes the visual layout and content of a KAMI game world.';
+    description: 'A JSON-LD scene graph specification (IslandScene family) that describes the spatial layout, entities, and triggers for a KAMI game world.';
     displayName: 'Scene Definition';
     icon: {
       type: 'blueprint';
@@ -134,19 +169,25 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogEntries: $ObjectMetadata.Link<KotobaCatalogEntry, false>;
+      bindingEntry: $ObjectMetadata.Link<KotobaCatalogEntry, false>;
       hostingAppview: $ObjectMetadata.Link<AppviewPackage, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -159,6 +200,12 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityCount'
+       */
+      entityCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,21 +227,39 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NodeCount'
+       *   display name: 'IsPlayable'
        */
-      nodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      isPlayable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SceneFamily'
+       *   display name: 'LastModifiedTimestamp'
        */
-      sceneFamily: $PropertyDef<'string', 'nullable', 'single'>;
+      lastModifiedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SceneName'
+       *   display name: 'OntologyVerificationState'
        */
-      sceneName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SceneSlug'
+       */
+      sceneSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SceneType'
+       */
+      sceneType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

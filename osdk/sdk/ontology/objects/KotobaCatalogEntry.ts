@@ -17,23 +17,39 @@ import type {
 
 export namespace KotobaCatalogEntry {
   export type PropertyKeys =
+    | 'boundObjectTypeName'
+    | 'canonicalTargetId'
     | 'conceptName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isTestCovered'
-    | 'reviewedAt'
-    | 'sourceFile'
+    | 'isDeprecated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sdkDependencyVersion'
+    | 'testCoverageRatio'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly describedScenes: SceneDefinition.ObjectSet;
+    readonly boundScenes: SceneDefinition.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BoundObjectTypeName'
+     */
+    readonly boundObjectTypeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +89,33 @@ export namespace KotobaCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsTestCovered'
+     *   display name: 'IsDeprecated'
      */
-    readonly isTestCovered: $PropType['boolean'] | undefined;
+    readonly isDeprecated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reviewedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SdkDependencyVersion'
+     */
+    readonly sdkDependencyVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestCoverageRatio'
+     */
+    readonly testCoverageRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface KotobaCatalogEntry extends $ObjectTypeDefinition {
     strictProps: KotobaCatalogEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaCatalogEntry';
-    description: 'A TypeScript reference implementation entry in the @etzhayyim/kami-kotoba catalog that maps KAMI domain concepts to typed definitions.';
+    description: 'A TypeScript reference entry in the @etzhayyim/kami-kotoba catalog that maps a Kotoba S-form concept to its OSDK object-type binding.';
     displayName: 'Kotoba Catalog Entry';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,30 @@ export interface KotobaCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      describedScenes: $ObjectMetadata.Link<SceneDefinition, true>;
+      boundScenes: $ObjectMetadata.Link<SceneDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BoundObjectTypeName'
+       */
+      boundObjectTypeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +230,33 @@ export interface KotobaCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTestCovered'
+       *   display name: 'IsDeprecated'
        */
-      isTestCovered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeprecated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      reviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SdkDependencyVersion'
+       */
+      sdkDependencyVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestCoverageRatio'
+       */
+      testCoverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

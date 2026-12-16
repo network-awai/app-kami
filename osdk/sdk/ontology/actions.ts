@@ -1,5 +1,6 @@
 export { approveDesignDocument } from './actions/approveDesignDocument.js';
-export { promoteSceneDefinition } from './actions/promoteSceneDefinition.js';
+export { archiveE2eSuite } from './actions/archiveE2eSuite.js';
+export { promoteWasmArtifact } from './actions/promoteWasmArtifact.js';
 export { registerAppviewPackage } from './actions/registerAppviewPackage.js';
-export { runE2eSuite } from './actions/runE2eSuite.js';
-export { shipGameArtifact } from './actions/shipGameArtifact.js';
+export { syncKotobaCatalog } from './actions/syncKotobaCatalog.js';
+export { validateSceneDefinition } from './actions/validateSceneDefinition.js';

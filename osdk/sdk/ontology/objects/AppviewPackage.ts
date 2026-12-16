@@ -1,10 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { WasmRuntimeArtifact } from './WasmRuntimeArtifact.js';
 import type { SceneDefinition } from './SceneDefinition.js';
-import type { E2EtestSuite } from './E2EtestSuite.js';
+import type { E2eVerificationSuite } from './E2eVerificationSuite.js';
 import type { DesignDocument } from './DesignDocument.js';
-import type { GameDeliveryArtifact } from './GameDeliveryArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,22 +23,28 @@ import type {
 export namespace AppviewPackage {
   export type PropertyKeys =
     | 'bundlesWasm'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'hasWorkerDelivery'
-    | 'lastModified'
+    | 'lastBuildTimestamp'
+    | 'ontologyVerificationState'
     | 'packageSlug'
+    | 'repositoryAnchorId'
+    | 'svelteFrameworkVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containedScenes: SceneDefinition.ObjectSet;
-    readonly coveringSuites: $SingleLinkAccessor<E2EtestSuite>;
-    readonly deliveredArtifacts: $SingleLinkAccessor<GameDeliveryArtifact>;
-    readonly governingDocs: $SingleLinkAccessor<DesignDocument>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingDocument: $SingleLinkAccessor<DesignDocument>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sceneDefinitions: SceneDefinition.ObjectSet;
+    readonly verifyingSuite: $SingleLinkAccessor<E2eVerificationSuite>;
+    readonly wasmArtifacts: WasmRuntimeArtifact.ObjectSet;
   }
 
   export interface Props {
@@ -46,6 +54,12 @@ export namespace AppviewPackage {
      *   display name: 'BundlesWasm'
      */
     readonly bundlesWasm: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +99,33 @@ export namespace AppviewPackage {
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'LastBuildTimestamp'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly lastBuildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PackageSlug'
      */
     readonly packageSlug: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SvelteFrameworkVersion'
+     */
+    readonly svelteFrameworkVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,16 +177,18 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containedScenes: $ObjectMetadata.Link<SceneDefinition, true>;
-      coveringSuites: $ObjectMetadata.Link<E2EtestSuite, false>;
-      deliveredArtifacts: $ObjectMetadata.Link<GameDeliveryArtifact, false>;
-      governingDocs: $ObjectMetadata.Link<DesignDocument, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingDocument: $ObjectMetadata.Link<DesignDocument, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sceneDefinitions: $ObjectMetadata.Link<SceneDefinition, true>;
+      verifyingSuite: $ObjectMetadata.Link<E2eVerificationSuite, false>;
+      wasmArtifacts: $ObjectMetadata.Link<WasmRuntimeArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -166,6 +200,12 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
        *   display name: 'BundlesWasm'
        */
       bundlesWasm: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,15 +245,33 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'LastBuildTimestamp'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastBuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PackageSlug'
        */
       packageSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SvelteFrameworkVersion'
+       */
+      svelteFrameworkVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

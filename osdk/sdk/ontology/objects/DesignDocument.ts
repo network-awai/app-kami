@@ -17,17 +17,21 @@ import type {
 
 export namespace DesignDocument {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'docPath'
-    | 'docTitle'
+    | 'documentSlug'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'lastUpdated'
+    | 'hasAdrs'
+    | 'lastUpdatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'reviewStatus'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wordCount';
 
   export interface Links {
     readonly governedAppviews: AppviewPackage.ObjectSet;
@@ -37,21 +41,21 @@ export namespace DesignDocument {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DocPath'
+     *   display name: 'DocumentSlug'
      */
-    readonly docPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocTitle'
-     */
-    readonly docTitle: $PropType['string'] | undefined;
+    readonly documentSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +83,33 @@ export namespace DesignDocument {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'HasAdrs'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly hasAdrs: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'LastUpdatedTimestamp'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly lastUpdatedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewStatus'
+     */
+    readonly reviewStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +122,12 @@ export namespace DesignDocument {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WordCount'
+     */
+    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +158,7 @@ export interface DesignDocument extends $ObjectTypeDefinition {
     strictProps: DesignDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DesignDocument';
-    description: 'A Markdown design document under docs/ that captures architectural or delivery design for the KAMI shell.';
+    description: 'An architecture or design specification under docs/ that governs engine boundaries, workbench UX, or Umu-Godot WASM integration.';
     displayName: 'Design Document';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface DesignDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       governedAppviews: $ObjectMetadata.Link<AppviewPackage, true>;
@@ -154,21 +182,21 @@ export interface DesignDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DocPath'
+       *   display name: 'DocumentSlug'
        */
-      docPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocTitle'
-       */
-      docTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      documentSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +224,33 @@ export interface DesignDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'HasAdrs'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasAdrs: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'LastUpdatedTimestamp'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastUpdatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewStatus'
+       */
+      reviewStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +263,12 @@ export interface DesignDocument extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WordCount'
+       */
+      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.DesignDocument';
     status: 'ACTIVE';
